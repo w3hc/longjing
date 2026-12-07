@@ -306,7 +306,7 @@ Three sub-issues of [#134](https://github.com/w3hc/longjing/issues/134), in orde
    - `pnpm prove` for requests and withdrawals.
    - `API_REFERENCE.md`, `ZK.md`, `SQLITE3.md` and the README's status.
 
-`pnpm prove withdrawal` also covers [#119](https://github.com/w3hc/longjing/issues/119), the client-side withdrawal prover. [#157](https://github.com/w3hc/longjing/issues/157) builds the standalone page on top of it. [#135](https://github.com/w3hc/longjing/issues/135) runs once the circuits are final.
+`pnpm prove withdrawal` also covers [#119](https://github.com/w3hc/longjing/issues/119), the client-side withdrawal prover. [#157](https://github.com/w3hc/longjing/issues/157) builds the standalone page on top of it. Hash-only proofs ([#180](https://github.com/w3hc/longjing/issues/180)) replace the Groth16 keys both prove with.
 
 ### Demo goals
 
