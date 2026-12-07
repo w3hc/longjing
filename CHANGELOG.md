@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The docs no longer present a multi-party trusted setup ceremony as what makes the Groth16 keys fit for value. The Ethereum Foundation now treats BN254 as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)), and anyone who can compute discrete logs on it recovers the setup's secrets from the verification key, however many people contributed. The ceremony ([#135](https://github.com/w3hc/longjing/issues/135)) is closed as not planned. The README Status section, `DEPLOYMENT.md`, `OVERVIEW.md`, `ZK.md`, `SETTLEMENT.md`, `circuits/README.md` and `TRUSTED_SETUP_CEREMONY.md` point at hash-only proofs ([#180](https://github.com/w3hc/longjing/issues/180)) instead. The `circuits-v2` keys stay for testnets only ([#201](https://github.com/w3hc/longjing/issues/201)).
+- `pnpm demo` still reports the goal "Every depositor can exit if the operator and every host disappear" as not met, now because the withdrawal page proves with Groth16 keys on BN254, and points at [#180](https://github.com/w3hc/longjing/issues/180) ([#201](https://github.com/w3hc/longjing/issues/201)).
+
 ## [0.6.0] - 2026-11-14
 
 ### Added
