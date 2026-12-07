@@ -196,7 +196,7 @@ Privacy and funds rest on different assumptions. Hash functions are designed to 
 | Poseidon | Commitments, leaves, Merkle tree, RLN nullifiers and shares | Hash | **Privacy and funds.** A commitment or nullifier could reveal `k` or link requests, and a collision could fake a Merkle path |
 | Pedersen, hiding | Re-randomized refund accumulator | None: perfectly hiding | Nothing. A published accumulator reveals nothing about `R`, the note or the index |
 | Groth16, zero-knowledge | Request and settlement proofs | None: perfectly zero-knowledge | Nothing. Past proofs reveal nothing |
-| Groth16, soundness | Request and settlement proofs | Pairings on BN254, plus an honest trusted setup (LJ-04, [#135](https://github.com/w3hc/longjing/issues/135)) | **Funds.** Anyone can forge a withdrawal of any note, other users' included |
+| Groth16, soundness | Request and settlement proofs | Pairings on BN254, which the Ethereum Foundation now treats as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)), plus an honest trusted setup (LJ-04). Hash-only proofs replace it ([#180](https://github.com/w3hc/longjing/issues/180)) | **Funds.** Anyone can forge a withdrawal of any note, other users' included |
 | Pedersen, binding | Refund accumulator | Discrete log on Baby Jubjub | **Funds.** A user opens the accumulator to a larger `R`, capped by `P ≤ D` at their own deposit |
 | EdDSA-Poseidon | The refund key signing accumulators | Discrete log on Baby Jubjub | **Funds.** A user forges accumulators, capped by `P ≤ D` at their own deposit |
 | ECDSA | `serverAddress`, the Safe's signers | Discrete log on secp256k1 | **Operator funds, only at the payout.** A recovered `serverAddress` key can claim expired notes, which only moves them into the operator balance, and that balance goes to `operatorPayout` alone, a Safe or an address that has never signed. A recovered Safe takes what it holds, but can only queue admin changes, `operatorPayout` included, which wait `ADMIN_DELAY`, so users can exit first |
@@ -267,7 +267,7 @@ Assuming ETH = $2,000:
 - **Request to request**: nullifiers are fresh per index and the published accumulator is re-randomized every time, so two requests share no value
 - **Anonymity set**: a request proves membership among every note in the tree, whatever its amount
 - **Exit**: shows that a note closed, to which recipient and for what payout, so `D − P` is its net spending. It doesn't show which requests it made
-- **Not covered**: request timing and size ([#189](https://github.com/w3hc/longjing/issues/189)), the network identity of a client that doesn't reach the [onion service](./ONION_SERVICE.md) through Tor with a circuit per request ([INTEGRATION_GUIDELINES.md](./INTEGRATION_GUIDELINES.md)), and whoever ran the single-party trusted setup could forge proofs ([#135](https://github.com/w3hc/longjing/issues/135))
+- **Not covered**: request timing and size ([#189](https://github.com/w3hc/longjing/issues/189)), the network identity of a client that doesn't reach the [onion service](./ONION_SERVICE.md) through Tor with a circuit per request ([INTEGRATION_GUIDELINES.md](./INTEGRATION_GUIDELINES.md)), and whoever ran the single-party trusted setup, or can compute discrete logs on BN254, could forge proofs ([#180](https://github.com/w3hc/longjing/issues/180))
 
 ## Testing
 
@@ -301,7 +301,7 @@ Each circuit ships three files:
 - `<circuit>.zkey` - Proving key, for clients
 - `<circuit>_verification_key.json` - Verification key. The server loads `request`'s, the only artifact the Docker image ships
 
-The `request` and `settlement` keys come from the public [Perpetual Powers of Tau](https://github.com/privacy-scaling-explorations/perpetualpowersoftau) (`ppot_0080_17.ptau`, sha256 `f807e065…a367c`) plus a single local phase 2 contribution. That is enough for testnets; mainnet needs a multi-party phase 2 ceremony (see [TRUSTED_SETUP_CEREMONY.md](./TRUSTED_SETUP_CEREMONY.md)).
+The `request` and `settlement` keys come from the public [Perpetual Powers of Tau](https://github.com/privacy-scaling-explorations/perpetualpowersoftau) (`ppot_0080_17.ptau`, sha256 `f807e065…a367c`) plus a single local phase 2 contribution. That is enough for testnets. A multi-party phase 2 would not make them fit for mainnet, since the Ethereum Foundation now treats BN254 as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)): hash-only proofs replace Groth16 instead ([#180](https://github.com/w3hc/longjing/issues/180), see [TRUSTED_SETUP_CEREMONY.md](./TRUSTED_SETUP_CEREMONY.md)).
 
 **To regenerate them** after changing a circuit:
 

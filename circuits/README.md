@@ -69,7 +69,7 @@ Fix a new warning if it's real. If it's a false positive or intended, add the en
 
 ## Security Considerations
 
-1. **Trusted Setup**: the keys come from a single-party phase 2, enough for testnets only ([#135](https://github.com/w3hc/longjing/issues/135))
+1. **Trusted Setup**: the keys come from a single-party phase 2 on BN254, enough for testnets only. The Ethereum Foundation now treats BN254 as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)), so hash-only proofs replace the planned ceremony ([#180](https://github.com/w3hc/longjing/issues/180))
 2. **Circuit Auditing**: the circuits haven't been audited since the settlement redesign
 3. **Nullifier Uniqueness**: a note's indices are sequential, so each nullifier is used once
 4. **Signal Extraction**: two signals at one index reveal the secret key through RLN math

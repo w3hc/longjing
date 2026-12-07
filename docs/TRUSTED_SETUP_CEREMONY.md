@@ -1,5 +1,7 @@
 # Trusted Setup Ceremony
 
+> **No ceremony is planned.** The Ethereum Foundation now treats BN254, the curve of Longjing's Groth16 keys, as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)). Anyone who can compute discrete logs on it recovers the setup's secrets from the verification key, however many honest participants contributed, so a ceremony would not make the keys fit for value. The multi-party ceremony ([#135](https://github.com/w3hc/longjing/issues/135)) is closed as not planned: hash-only proofs, with no trusted setup, replace Groth16 ([#180](https://github.com/w3hc/longjing/issues/180)). The ceremony options below stay as a record.
+
 ## Overview
 
 A trusted setup ceremony is a critical cryptographic process required for certain zero-knowledge proof systems, particularly those using zk-SNARKs with pairing-based cryptography. This ceremony generates public parameters (Common Reference String or CRS) that are used for proof generation and verification.
@@ -184,7 +186,7 @@ A zkey with no phase 2 contribution keeps δ = γ, and then anyone can forge pro
 **Current Status:**
 - ⚠️ **NOT secure for production**: one phase 2 participant, who could forge request proofs and withdrawals the contract pays out on, if the entropy was kept
 - ⚠️ Automated entropy (not airgapped)
-- A public multi-party phase 2 ceremony is tracked in [#135](https://github.com/w3hc/longjing/issues/135)
+- The keys are for testnets only. A multi-party phase 2 ceremony ([#135](https://github.com/w3hc/longjing/issues/135)) is not planned, since BN254 is now treated as insecure: hash-only proofs replace Groth16 ([#180](https://github.com/w3hc/longjing/issues/180))
 
 ### Ceremony Options
 
@@ -214,34 +216,16 @@ Phase 1 is settled: `ppot_0080_17.ptau` already carries 80 public contributions.
 
 #### Recommendation
 
-Start with the pull-request ceremony: it meets [#135](https://github.com/w3hc/longjing/issues/135)'s criterion of at least 3 independent contributors and leaves a complete public transcript. Before any deployment holding real value, add a browser ceremony page on top of the same transcript to reach the scale of Privacy Pools.
+None. The pull-request ceremony was the plan until the Ethereum Foundation's BN254 [advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning): on an insecure curve, no number of contributors makes the keys safe. The testnet runs on the single-party `circuits-v2` keys, and a deployment meant to hold value waits for hash-only proofs ([#180](https://github.com/w3hc/longjing/issues/180)).
 
 ### Production Deployment Roadmap
 
-When implementing the trusted setup ceremony for production:
-
-1. **Development** (Current):
+1. **Development and testnet** (current):
    - ✅ Single-party phase 2 on the Perpetual Powers of Tau
    - ✅ Production refuses to start without the `request` verification key
+   - The v0.6.0 testnet runs on these `circuits-v2` keys
 
-2. **Testnet** (Next):
-   - Pull-request ceremony with at least 3 independent contributors
-   - Practice ceremony coordination and verification
-   - Publish the transcript as `circuits-v3`
-
-3. **Mainnet** (Production):
-   - Browser ceremony page open to anyone, aiming for 150+ contributions per circuit
-   - Use production circuits:
-     - [request.circom](../circuits/request.circom) - Membership, the signed accumulator, solvency and the RLN signal
-     - [settlement.circom](../circuits/settlement.circom) - The withdrawal payout `D + R − n · C_max`, bound to its recipient
-   - Multiple rounds of contributions
-   - At least 1 airgapped contributor
-   - Publish ceremony transcript and final parameter hashes
-
-4. **Maintenance**:
-   - Plan for re-ceremonies if circuits are upgraded
-   - Version control for all ceremony artifacts
-   - Keep historical verification keys for old proofs
+2. **Mainnet**: hash-only proofs replace Groth16, with no trusted setup ([#180](https://github.com/w3hc/longjing/issues/180)). No ceremony is planned on BN254.
 
 ### Quick Start (Development)
 
