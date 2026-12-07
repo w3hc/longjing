@@ -2,7 +2,7 @@
 
 ## Production deployment
 
-> **No deployment should hold value yet.** The Groth16 keys of the `request` and `settlement` circuits come from a single-party setup, so whoever ran it could forge proofs and drain the contract ([LJ-04](./audits/2026-10-internal-audit.md), [#135](https://github.com/w3hc/longjing/issues/135)). Nothing has been audited since the settlement redesign either: the [internal audit](./audits/2026-10-internal-audit.md) covers v0.4.0. Deploy on a testnet, or on mainnet with amounts you can afford to lose.
+> **No deployment should hold value yet.** The Groth16 keys of the `request` and `settlement` circuits come from a single-party setup, so whoever ran it could forge proofs and drain the contract ([LJ-04](./audits/2026-10-internal-audit.md)). They are also on BN254, which the Ethereum Foundation now treats as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)), so a ceremony would not fix this: hash-only proofs replace Groth16 instead ([#180](https://github.com/w3hc/longjing/issues/180)). Nothing has been audited since the settlement redesign either: the [internal audit](./audits/2026-10-internal-audit.md) covers v0.4.0. Deploy on a testnet, or on mainnet with amounts you can afford to lose.
 
 The steps depend on each other: the contract's constructor needs keys that exist only once the enclave has booted, and the enclave needs the contract's address before it boots. Once the contracts belong to the timelock, every change waits 7 days, and a `LongjingCredits` change 14. Done out of order, a step means redeploying the contract or waiting through the timelock, so follow them in this order.
 
@@ -20,9 +20,9 @@ The steps depend on each other: the contract's constructor needs keys that exist
 
 ### 0. Run the trusted setup
 
-A deployment meant to hold value needs `request` and `settlement` keys from a public multi-party phase 2 with a published transcript ([#135](https://github.com/w3hc/longjing/issues/135)). The `circuits-v2` keys come from one contribution, by the maintainer, and are for testnets only ([TRUSTED_SETUP_CEREMONY.md](./TRUSTED_SETUP_CEREMONY.md#for-this-project)).
+A deployment meant to hold value needs proofs whose soundness rests on hashes alone ([#180](https://github.com/w3hc/longjing/issues/180)). The `circuits-v2` keys come from one contribution, by the maintainer, on BN254, which the Ethereum Foundation now treats as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)). They are for testnets only, and a multi-party ceremony on BN254 would not change that ([TRUSTED_SETUP_CEREMONY.md](./TRUSTED_SETUP_CEREMONY.md#for-this-project)).
 
-The ceremony comes first because its keys end up in two places that are slow to change once deployed. The image loads `request.zkey` and its verification key, so a new key means a new release, behind the 7-day timelock. `SettlementVerifier` embeds the settlement verification key, so a new key means a verifier change behind the timelock and `ADMIN_DELAY`, 14 days, and every depositor switching to the new `settlement.zkey`.
+New keys come first because they end up in two places that are slow to change once deployed. The image loads `request.zkey` and its verification key, so a new key means a new release, behind the 7-day timelock. `SettlementVerifier` embeds the settlement verification key, so a new key means a verifier change behind the timelock and `ADMIN_DELAY`, 14 days, and every depositor switching to the new `settlement.zkey`.
 
 ### 1. Pin the ZK artifacts
 
@@ -31,7 +31,7 @@ pnpm circuits:fetch    # checks every file against the sha256 in circuits/artifa
 pnpm check:verifiers   # SettlementVerifier.sol embeds the pinned verification key
 ```
 
-The artifacts come from the [`circuits-v2`](https://github.com/w3hc/longjing/releases/tag/circuits-v2) release, and [`circuits/artifacts.json`](../circuits/artifacts.json) pins their hashes. After a ceremony, `artifacts.json` points at the release holding its keys, `SettlementVerifier.sol` is regenerated from them, and `pnpm check:verifiers` must pass against both. The image checks the same hashes at build time ([DOCKER.md](./DOCKER.md#checking-a-digest)).
+The artifacts come from the [`circuits-v2`](https://github.com/w3hc/longjing/releases/tag/circuits-v2) release, and [`circuits/artifacts.json`](../circuits/artifacts.json) pins their hashes. After new keys, `artifacts.json` points at the release holding them, `SettlementVerifier.sol` is regenerated from them, and `pnpm check:verifiers` must pass against both. The image checks the same hashes at build time ([DOCKER.md](./DOCKER.md#checking-a-digest)).
 
 A depositor exits with the withdrawal page, `withdraw.html`, and `settlement_js/settlement.wasm` and `settlement.zkey`, without the server ([README.md](../README.md#withdraw-without-the-service)). The page pins the sha256 of both files, taken from `artifacts.json` when it is built, so a new `artifacts.json` means a new page. Publish the two files next to the deployment, for example as a mirror of the release, with their sha256, so that a user can exit from any mirror or a local copy and check what they load. A mirror the page loads from by URL must serve them with CORS; otherwise users download them and pick the files. Each release attaches `withdraw.html`, built by `pnpm build:browser`, with its sha256 and the settlement hashes it pins. `pnpm prove withdrawal`, from a checkout of this repository, remains the other exit ([API_REFERENCE.md](./API_REFERENCE.md#3-withdraw-without-the-server)).
 

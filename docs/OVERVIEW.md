@@ -55,7 +55,7 @@ The protocol is the shared foundation. What Longjing adds is the part the protoc
 
 Both projects are experimental and both evolve; this comparison reflects ethereum/zkapi as of October 2026.
 
-**Trust Assumptions**: verifier, server address and refund key changes wait 7 days behind a timelock, as do new compose hashes on the `DstackApp` (see [GOVERNANCE.md](./GOVERNANCE.md)). Production still needs a multi-party trusted setup ([#135](https://github.com/w3hc/longjing/issues/135)) and an independent review. See security considerations below.
+**Trust Assumptions**: verifier, server address and refund key changes wait 7 days behind a timelock, as do new compose hashes on the `DstackApp` (see [GOVERNANCE.md](./GOVERNANCE.md)). Production still needs proofs whose soundness rests on hashes alone, since the Ethereum Foundation now treats BN254 as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning), [#180](https://github.com/w3hc/longjing/issues/180)), and an independent review. See security considerations below.
 
 ## TEE Deployment: Why This Matters
 
@@ -201,7 +201,7 @@ The server signs each accumulator `A = R·G + m·J + c·K + s·H` with EdDSA ove
 
 **Trusted**:
 - Smart contract (after audit)
-- ZK circuit (after trusted setup ceremony)
+- ZK circuit (after hash-only proofs replace Groth16, [#180](https://github.com/w3hc/longjing/issues/180))
 - Cryptographic primitives (Poseidon, EdDSA, Groth16)
 
 **Semi-Trusted**:
@@ -324,9 +324,9 @@ This is a research implementation of the protocol described in the [Ethresear.ch
 
 ### Production Requirements
 
-**Before Testnet**:
+**Before a deployment that holds value**:
 
-1. **Trusted setup ceremony**: replace the single-party phase 2 of `request` and `settlement` with a public multi-party one ([#135](https://github.com/w3hc/longjing/issues/135))
+1. **Hash-only proofs**: replace Groth16 on BN254, which the Ethereum Foundation now treats as insecure ([advisory](https://blog.ethereum.org/2026/12/06/bn254-security-warning)), with proofs whose soundness rests on hashes alone ([#180](https://github.com/w3hc/longjing/issues/180))
 2. **Withdrawal page**: a self-contained page that exits from the user's wallet ([#157](https://github.com/w3hc/longjing/issues/157))
 3. **Independent review**: circuits, contract and backend, none reviewed since the settlement redesign
 
@@ -345,7 +345,6 @@ This is a research implementation of the protocol described in the [Ethresear.ch
   - Balance tracking and nullifier coordination
   - TypeScript helpers for deposits and withdrawals
 - [ ] **Deploy to Sepolia**
-  - Production-grade trusted setup ceremony
   - Circuit parameter validation
   - Gas cost optimization and stress testing
   - Faucet for testing deposits
