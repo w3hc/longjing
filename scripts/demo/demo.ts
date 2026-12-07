@@ -196,8 +196,8 @@ const goals = {
   walkaway: goal(
     'Every depositor can exit if the operator and every host disappear',
     'not met',
-    [135],
-    'the withdrawal page proves with single-party keys',
+    [180],
+    'the withdrawal page proves with Groth16 keys on BN254, from a single-party setup',
   ),
 };
 
